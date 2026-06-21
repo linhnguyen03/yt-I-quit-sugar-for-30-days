@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>No Sugar Challenge Quiz — 30 Days</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #F4FAF4;
+      --surface: #FFFFFF;
+      --border: #CCDEC8;
+      --border-hover: #A8C8A0;
+      --text-primary: #121C10;
+      --text-secondary: #4E6B48;
+      --text-hint: #84A07C;
+      --accent: #3B6D11;
+      --accent-light: #EAF3DE;
+      --accent-mid: #639922;
+      --accent-dark: #27500A;
+      --green-bg: #EAF3DE;
+      --green-border: #639922;
+      --green-text: #27500A;
+      --red-bg: #FCEBEB;
+      --red-border: #A32D2D;
+      --red-text: #501313;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .page-wrap { max-width: 680px; margin: 0 auto; }
+
+    .quiz-header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-mid);
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+    .quiz-header h1 {
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+    .quiz-header p { font-size: 14px; color: var(--text-secondary); }
+
+    .progress-wrap { margin-bottom: 2rem; }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+    .progress-bar-bg { background: var(--border); border-radius: 99px; height: 5px; }
+    .progress-bar-fill { height: 100%; border-radius: 99px; background: var(--accent-mid); transition: width 0.4s ease; }
+
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .q-meta {
+      font-size: 11px;
+      color: var(--text-hint);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 10px;
+    }
+    .q-text {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.6;
+      margin-bottom: 1.25rem;
+    }
+
+    .mc-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      font-size: 15px;
+      color: var(--text-primary);
+      background: transparent;
+      text-align: left;
+      width: 100%;
+      font-family: 'Inter', sans-serif;
+    }
+    .mc-option:hover:not(.disabled) { background: var(--bg); border-color: var(--border-hover); }
+    .mc-option.selected-correct { background: var(--green-bg); border-color: var(--green-border); color: var(--green-text); }
+    .mc-option.selected-wrong { background: var(--red-bg); border-color: var(--red-border); color: var(--red-text); }
+    .mc-option.reveal-correct { background: var(--green-bg); border-color: var(--green-border); color: var(--green-text); }
+    .mc-option.disabled { cursor: default; }
+
+    .opt-letter {
+      font-size: 11px;
+      font-weight: 600;
+      min-width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .mc-option.selected-correct .opt-letter,
+    .mc-option.reveal-correct .opt-letter { background: var(--green-border); color: #fff; border-color: var(--green-border); }
+    .mc-option.selected-wrong .opt-letter { background: var(--red-border); color: #fff; border-color: var(--red-border); }
+
+    .fill-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 15px;
+      font-family: 'Inter', sans-serif;
+      color: var(--text-primary);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .fill-input:focus { border-color: var(--accent-mid); box-shadow: 0 0 0 3px rgba(99,153,34,0.12); }
+    .fill-input.correct { border-color: var(--green-border); background: var(--green-bg); color: var(--green-text); }
+    .fill-input.wrong { border-color: var(--red-border); background: var(--red-bg); color: var(--red-text); }
+
+    .feedback {
+      font-size: 13px;
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      display: none;
+      line-height: 1.5;
+    }
+    .feedback.show { display: block; }
+    .feedback.correct { background: var(--green-bg); color: var(--green-text); }
+    .feedback.wrong { background: var(--red-bg); color: var(--red-text); }
+
+    .btn-check {
+      margin-top: 12px;
+      padding: 9px 20px;
+      border-radius: 8px;
+      border: 1px solid var(--accent-mid);
+      background: transparent;
+      color: var(--accent);
+      font-size: 14px;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      transition: background 0.15s;
+    }
+    .btn-check:hover:not(:disabled) { background: var(--accent-light); }
+    .btn-check:disabled { opacity: 0.4; cursor: default; }
+
+    .nav-row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 1.5rem; }
+    .btn-nav {
+      padding: 10px 22px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      font-size: 14px;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      color: var(--text-primary);
+      transition: background 0.15s;
+    }
+    .btn-nav:hover { background: var(--border); }
+    .btn-nav.primary { background: var(--accent-mid); border-color: var(--accent-mid); color: #fff; }
+    .btn-nav.primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+
+    .score-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2.5rem 2rem;
+      text-align: center;
+      display: none;
+    }
+    .score-panel.show { display: block; }
+    .score-big { font-size: 56px; font-weight: 600; color: var(--accent-mid); line-height: 1; }
+    .score-out { font-size: 15px; color: var(--text-secondary); margin-top: 6px; margin-bottom: 1.5rem; }
+    .score-badge {
+      display: inline-block;
+      padding: 7px 18px;
+      border-radius: 99px;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 1.75rem;
+      background: var(--accent-light);
+      color: var(--accent-dark);
+      border: 1px solid var(--accent-mid);
+    }
+    .stats-row { display: flex; gap: 12px; margin-bottom: 1.75rem; }
+    .stat-card {
+      flex: 1;
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .stat-num { font-size: 24px; font-weight: 600; }
+    .stat-lbl { font-size: 12px; color: var(--text-secondary); margin-top: 3px; }
+    .btn-retry {
+      padding: 10px 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      font-size: 14px;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      color: var(--text-primary);
+      transition: background 0.15s;
+    }
+    .btn-retry:hover { background: var(--bg); }
+
+    .quiz-footer {
+      text-align: center;
+      margin-top: 2.5rem;
+      font-size: 12px;
+      color: var(--text-hint);
+    }
+  </style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <div class="quiz-header">
+    <div class="header-eyebrow">🥦 Comprehension quiz</div>
+    <h1>I Quit Sugar for 30 Days</h1>
+    <p>15 questions · multiple choice &amp; fill in the blank</p>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span id="prog-label">Question 1 of 15</span>
+      <span id="prog-pct">0%</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="prog" style="width: 0%"></div>
+    </div>
+  </div>
+
+  <div id="quiz-body"></div>
+  <div class="nav-row" id="nav-row"></div>
+
+  <div class="score-panel" id="score-panel">
+    <div class="score-big" id="score-num"></div>
+    <div class="score-out">out of 15 questions</div>
+    <div class="score-badge" id="score-badge"></div>
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-num" id="s-correct" style="color: #639922"></div>
+        <div class="stat-lbl">Correct</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="s-wrong" style="color: #A32D2D"></div>
+        <div class="stat-lbl">Wrong</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="s-pct" style="color: #639922"></div>
+        <div class="stat-lbl">Score</div>
+      </div>
+    </div>
+    <button class="btn-retry" onclick="restart()">↩ Try again</button>
+  </div>
+
+  <div class="quiz-footer">Based on the YouTube video "I Quit Sugar for 30 Days" · For classroom use</div>
+</div>
+
+<script>
+const questions = [
+  {
+    type: "mc",
+    text: "What bad habit did the narrator develop that motivated him to start the 30-day challenge?",
+    options: [
+      "Drinking too many energy drinks every day",
+      "Snacking on sugary foods and losing self-control around free donuts and cookies",
+      "Skipping the gym and becoming completely inactive",
+      "Eating large portions of fast food at every meal"
+    ],
+    answer: 1,
+    feedback: "He says he 'had developed a bad habit of snacking' and had 'lost all self-control in the face of a free donut or plate of cookies.'"
+  },
+  {
+    type: "fill",
+    text: "The narrator noticed that despite exercising often, he was developing an early onset ________, which was a key reason he decided to quit sugar.",
+    answer: "dad-gut",
+    feedback: "He says 'I noticed I was developing early onset dad-gut' as his biggest physical sign that something needed to change."
+  },
+  {
+    type: "mc",
+    text: "According to the video, which of the following is NOT mentioned as a health problem caused by too much sugar?",
+    options: [
+      "Type 2 diabetes",
+      "Liver or kidney damage",
+      "High blood pressure",
+      "Joint pain and skin inflammation"
+    ],
+    answer: 2,
+    feedback: "The narrator lists type 2 diabetes, liver or kidney damage, inflammation of the skin, joint pain, tooth decay, and problems maintaining an erection — but high blood pressure is not mentioned."
+  },
+  {
+    type: "mc",
+    text: "Which of these foods surprised the narrator by containing a high amount of sugar?",
+    options: [
+      "Ice cream and chocolate snacks",
+      "His breakfast cereal and protein bars",
+      "His monthly energy drink",
+      "Fast food burgers and fries"
+    ],
+    answer: 1,
+    feedback: "He expected ice cream and chocolate to be high in sugar, but was surprised to find it in his protein bars and breakfast cereal — he says 'My breakfast cereal is basically a dessert.'"
+  },
+  {
+    type: "fill",
+    text: "The narrator's strategy for resisting cravings was to completely change his ________, making it impossible to eat snacks he refused to buy.",
+    answer: "environment",
+    feedback: "He says 'The only thing you can do to regain control is to completely change your environment. It's impossible to eat snacks that you refuse to purchase and bring into your home in the first place.'"
+  },
+  {
+    type: "mc",
+    text: "According to registered dietician Becca Shern, what type of sugar should people focus on cutting out?",
+    options: [
+      "Natural fruit sugar (fructose)",
+      "Milk sugar (lactose)",
+      "Added sugar — sugar added to processed foods",
+      "All forms of sugar equally"
+    ],
+    answer: 2,
+    feedback: "Becca says 'Most people, when they're trying to cut out sugar, they're talking about added sugar. So sugar that gets added to a processed food — like table sugar, or honey, or high fructose corn syrup.'"
+  },
+  {
+    type: "mc",
+    text: "For a 2,000-calorie diet, how many grams of added sugar per day does Becca recommend staying under ideally?",
+    options: ["10 grams", "15 grams", "25 grams", "50 grams"],
+    answer: 2,
+    feedback: "Becca says it is 'generally recommended that you're under — ideally — 5% of your calories from added sugar. So for a 2,000-calorie diet, that's 25 grams of added sugar.'"
+  },
+  {
+    type: "fill",
+    text: "Becca explains that added sugar is okay in moderation — you should think about your intake over the course of a ________ or a month, not just one single day.",
+    answer: "week",
+    feedback: "She says 'You're not aiming for 25 grams of sugar every day — it's like over the course of a week, over the course of a month. Some days are really low, some days are quite high.'"
+  },
+  {
+    type: "mc",
+    text: "What did the narrator drink to help combat his sugar cravings at night?",
+    options: ["Sparkling water with lemon", "A protein shake", "Tea", "Black coffee"],
+    answer: 2,
+    feedback: "He says 'To combat these cravings I made some tea as a replacement. This really helped to keep my mind distracted.'"
+  },
+  {
+    type: "mc",
+    text: "How did the narrator's energy levels change after about three weeks without added sugar?",
+    options: [
+      "He had much more energy in the morning but still crashed in the afternoon",
+      "His energy levels became more stable with fewer high-to-low swings throughout the day",
+      "He felt constantly tired because his body needed sugar as fuel",
+      "His energy levels did not change at all"
+    ],
+    answer: 1,
+    feedback: "He says 'Three weeks in, and I noticed that my energy levels became more stable. No longer did I have huge swings of high to low energy throughout the day.'"
+  },
+  {
+    type: "fill",
+    text: "Becca explains that big swings in energy happen because added sugar causes large fluctuations in your ________ levels.",
+    answer: "blood sugar",
+    feedback: "She says 'What you're experiencing there is blood sugar fluctuations. When you have lots of added sugar in your diet, you can get really big fluctuations in your blood sugar levels.'"
+  },
+  {
+    type: "mc",
+    text: "What does Becca say typically happens after a sugar-induced energy crash?",
+    options: [
+      "People drink water and wait for their energy to return naturally",
+      "People go to sleep earlier than usual",
+      "People gravitate towards more sugar for a quick energy boost, creating a cycle",
+      "People exercise to restore their energy levels"
+    ],
+    answer: 2,
+    feedback: "Becca explains: 'What you typically do when you feel like you have no energy is to gravitate towards something that will give you quick energy, which is sugar. So you go back up, you feel good for a little while, and then you crash again.'"
+  },
+  {
+    type: "mc",
+    text: "What food substitute did the narrator use instead of fig jam sauce in his meals?",
+    options: ["Soy sauce", "Mustard", "Tomato paste", "Yoghurt"],
+    answer: 1,
+    feedback: "He says 'Instead of fig jam sauce I used mustard, instead of vinegar I used olive oil and a healthy squeeze of lemon, topped with some salt and pepper.'"
+  },
+  {
+    type: "fill",
+    text: "At the end of the 30 days, the narrator says he felt he was approximately ________ healthier — a phrase he borrows from Dan Harris.",
+    answer: "10%",
+    feedback: "He says 'To steal a phrase from Dan Harris, I'd say maybe I was 10% healthier.'"
+  },
+  {
+    type: "mc",
+    text: "What was the narrator's plan going forward after completing the 30-day challenge?",
+    options: [
+      "To permanently cut out all sugar from his diet forever",
+      "To return to his old snacking habits since the challenge was over",
+      "To reintroduce sugar in moderation with a once-a-week cheat meal",
+      "To extend the challenge to a full year without any sugar"
+    ],
+    answer: 2,
+    feedback: "He says 'I don't want to just get rid of it completely, because I think in this life we need to actually enjoy things, but I want to bring it back in moderation. Starting next month, I'm going to experiment with a once a week cheat meal.'"
+  }
+];
+
+let current = 0;
+let answers = new Array(questions.length).fill(null);
+let checked = new Array(questions.length).fill(false);
+
+function updateProgress(idx) {
+  const pct = Math.round(((idx + 1) / questions.length) * 100);
+  document.getElementById('prog').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = 'Question ' + (idx + 1) + ' of ' + questions.length;
+  document.getElementById('prog-pct').textContent = pct + '%';
+}
+
+function renderQuestion(idx) {
+  const q = questions[idx];
+  const body = document.getElementById('quiz-body');
+  const nav = document.getElementById('nav-row');
+  updateProgress(idx);
+
+  let html = '<div class="q-card">';
+  html += '<div class="q-meta">Question ' + (idx + 1) + ' of ' + questions.length + ' &nbsp;·&nbsp; ' + (q.type === 'mc' ? 'Multiple choice' : 'Fill in the blank') + '</div>';
+  html += '<div class="q-text">' + q.text + '</div>';
+
+  if (q.type === 'mc') {
+    const letters = ['A','B','C','D'];
+    q.options.forEach(function(opt, i) {
+      let cls = 'mc-option';
+      if (checked[idx]) {
+        cls += ' disabled';
+        if (i === q.answer) cls += ' reveal-correct';
+        if (answers[idx] === i && i !== q.answer) cls += ' selected-wrong';
+        if (answers[idx] === i && i === q.answer) cls = 'mc-option disabled selected-correct';
+      }
+      const onclick = checked[idx] ? '' : 'onclick="selectMC(' + idx + ',' + i + ')"';
+      html += '<button class="' + cls + '" ' + onclick + '><span class="opt-letter">' + letters[i] + '</span>' + opt + '</button>';
+    });
+    const fbCls = 'feedback' + (checked[idx] ? ' show ' + (answers[idx] === q.answer ? 'correct' : 'wrong') : '');
+    html += '<div class="' + fbCls + '">' + q.feedback + '</div>';
+    if (!checked[idx]) {
+      html += '<button class="btn-check" onclick="checkMC(' + idx + ')" ' + (answers[idx] === null ? 'disabled' : '') + '>Check answer</button>';
+    }
+  } else {
+    const val = answers[idx] ? answers[idx].replace(/"/g, '&quot;') : '';
+    let inputCls = 'fill-input';
+    if (checked[idx]) inputCls += isCorrectFill(idx) ? ' correct' : ' wrong';
+    const dis = checked[idx] ? 'disabled' : '';
+    html += '<input class="' + inputCls + '" id="fill-inp" type="text" placeholder="Type your answer…" value="' + val + '" ' + dis + ' oninput="typeFill(' + idx + ', this.value)" onkeydown="if(event.key===\'Enter\' && !' + checked[idx] + ') checkFill(' + idx + ')">';
+    let fbCls = 'feedback' + (checked[idx] ? ' show ' + (isCorrectFill(idx) ? 'correct' : 'wrong') : '');
+    let fbText = '';
+    if (checked[idx] && !isCorrectFill(idx)) fbText = 'Correct answer: <strong>' + q.answer + '</strong>. ';
+    fbText += q.feedback;
+    html += '<div class="' + fbCls + '">' + fbText + '</div>';
+    if (!checked[idx]) {
+      html += '<button class="btn-check" onclick="checkFill(' + idx + ')" ' + (!answers[idx] ? 'disabled' : '') + '>Check answer</button>';
+    }
+  }
+
+  html += '</div>';
+  body.innerHTML = html;
+
+  nav.innerHTML = '';
+  if (idx > 0) {
+    const bp = document.createElement('button');
+    bp.className = 'btn-nav';
+    bp.textContent = '← Previous';
+    bp.onclick = function() { current--; renderQuestion(current); };
+    nav.appendChild(bp);
+  }
+  if (idx < questions.length - 1) {
+    const bn = document.createElement('button');
+    bn.className = 'btn-nav primary';
+    bn.textContent = 'Next →';
+    bn.onclick = function() { current++; renderQuestion(current); };
+    nav.appendChild(bn);
+  } else {
+    const bf = document.createElement('button');
+    bf.className = 'btn-nav primary';
+    bf.textContent = 'See results';
+    bf.onclick = showScore;
+    nav.appendChild(bf);
+  }
+}
+
+function selectMC(idx, i) {
+  answers[idx] = i;
+  renderQuestion(idx);
+}
+
+function checkMC(idx) {
+  if (answers[idx] === null) return;
+  checked[idx] = true;
+  renderQuestion(idx);
+}
+
+function typeFill(idx, val) {
+  answers[idx] = val.trim() ? val : null;
+  const btn = document.querySelector('.btn-check');
+  if (btn) btn.disabled = !answers[idx];
+}
+
+function isCorrectFill(idx) {
+  const q = questions[idx];
+  const ans = (answers[idx] || '').toLowerCase().trim();
+  const target = q.answer.toLowerCase();
+  return ans === target || ans.includes(target) || target.includes(ans);
+}
+
+function checkFill(idx) {
+  if (!answers[idx]) return;
+  checked[idx] = true;
+  renderQuestion(idx);
+}
+
+function showScore() {
+  document.getElementById('quiz-body').style.display = 'none';
+  document.getElementById('nav-row').style.display = 'none';
+  document.getElementById('prog').style.width = '100%';
+  document.getElementById('prog-label').textContent = 'Quiz complete';
+  document.getElementById('prog-pct').textContent = '100%';
+
+  let correct = 0;
+  questions.forEach(function(q, i) {
+    if (!checked[i]) return;
+    if (q.type === 'mc' && answers[i] === q.answer) correct++;
+    if (q.type === 'fill' && isCorrectFill(i)) correct++;
+  });
+
+  const total = questions.length;
+  const pct = Math.round((correct / total) * 100);
+  document.getElementById('score-num').textContent = correct + '/' + total;
+  document.getElementById('s-correct').textContent = correct;
+  document.getElementById('s-wrong').textContent = total - correct;
+  document.getElementById('s-pct').textContent = pct + '%';
+
+  let badge = '';
+  if (pct >= 90) badge = '🌟 Excellent — great listening skills!';
+  else if (pct >= 70) badge = '👍 Good work — solid understanding';
+  else if (pct >= 50) badge = '📺 Not bad — watch the video one more time';
+  else badge = '🎬 Try rewatching the video and try again';
+  document.getElementById('score-badge').textContent = badge;
+  document.getElementById('score-panel').classList.add('show');
+}
+
+function restart() {
+  answers = new Array(questions.length).fill(null);
+  checked = new Array(questions.length).fill(false);
+  current = 0;
+  document.getElementById('quiz-body').style.display = 'block';
+  document.getElementById('nav-row').style.display = 'flex';
+  document.getElementById('score-panel').classList.remove('show');
+  renderQuestion(0);
+}
+
+renderQuestion(0);
+</script>
+</body>
+</html>
